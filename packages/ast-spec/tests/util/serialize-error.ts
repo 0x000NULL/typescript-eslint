@@ -10,8 +10,7 @@ function serializeTSError(error: TSError, contents: string): string {
 ${codeFrameColumns(contents, location, { highlightCode: false, message })}`;
 }
 
-type BabelError = SyntaxError &
-  BabelParseError & { loc: { column: number; line: number } };
+type BabelError = BabelParseError;
 
 const isBabelError = (error: unknown): error is BabelError =>
   error instanceof SyntaxError &&

@@ -201,6 +201,40 @@ interface Overloaded {
 }
 type T = Overloaded | ((a: string) => string);
     `,
+    // Separately named variants are deliberate, even when one is assignable to another
+    `
+interface WithName {
+  id: string;
+}
+interface WithOptionalName {
+  id: string | null;
+}
+type T = WithName | WithOptionalName;
+    `,
+    `
+interface Base {
+  id: string | null;
+}
+interface WithName extends Base {
+  id: string;
+}
+type T = WithName | Base;
+    `,
+    `
+type Diagnostic = { code: number; file: string | undefined };
+type DiagnosticWithLocation = { code: number; file: string };
+type T = readonly (Diagnostic | DiagnosticWithLocation)[];
+    `,
+    `
+interface PrefixUnary {
+  operator: string;
+  operand: unknown;
+}
+interface MinusNumeric extends PrefixUnary {
+  operator: '-';
+}
+type Nodes = MinusNumeric | PrefixUnary;
+    `,
     // Equal types are left to no-duplicate-type-constituents
     'type T = { a: string } | { a: string };',
     'type T = { a: string } | { a: number };',

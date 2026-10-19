@@ -190,6 +190,13 @@ function unionTypePartsUnlessBoolean(type: ts.Type): ts.Type[] {
     : tsutils.unionConstituents(type);
 }
 
+const anonymousTypeNodes = new Set<AST_NODE_TYPES>([
+  AST_NODE_TYPES.TSArrayType,
+  AST_NODE_TYPES.TSIntersectionType,
+  AST_NODE_TYPES.TSTupleType,
+  AST_NODE_TYPES.TSTypeLiteral,
+]);
+
 /**
  * Types that are deliberately broad or branded (`{}`, `object`, empty
  * interfaces, `string & {}`), and callable or constructable types, whose
@@ -346,7 +353,12 @@ export default createRule({
 
       node.types.forEach((typeNode, i) => {
         const type = types[i];
-        if (!tsutils.isObjectType(type) || isIgnored[i]) {
+        // Named types (interfaces, aliases, classes) are deliberate variants
+        if (
+          !anonymousTypeNodes.has(typeNode.type) ||
+          !tsutils.isObjectType(type) ||
+          isIgnored[i]
+        ) {
           return;
         }
 
